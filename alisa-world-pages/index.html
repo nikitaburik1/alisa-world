@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a9abe2">
+<title>Alisa’s World · Мир Алисы</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="map" aria-label="Трёхмерная карта островов Алисы">
+ <canvas id="sky"></canvas><canvas id="scene"></canvas><canvas id="effects"></canvas>
+ <div id="markers" class="ui"></div>
+</main>
+<div class="ui" id="interface">
+ <header>
+ <button class="logo" data-do="home" aria-label="Общий вид">Alisa.<svg viewBox="0 0 42 39"><path d="M7 35C14 26-9 12 6 6Q14 2 17 17C35-6 44 14 29 22Q20 27 7 35" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/></svg></button>
+ <nav class="glass"></nav>
+ <div class="tools">
+  <button class="round glass" data-do="sound" aria-label="Звуки мира" aria-pressed="false"></button>
+  <button class="round glass" data-do="clear" aria-label="Чистый обзор"></button>
+  <button class="round glass more" data-do="menu" aria-label="Меню"></button>
+ </div>
+ </header>
+ <button class="portrait glass" data-do="0"><img src="alisa.webp" alt=""><b>Алиса</b></button>
+ <div class="controls glass">
+  <button data-do="plus" aria-label="Приблизить"></button><button data-do="minus" aria-label="Отдалить"></button>
+  <button data-do="home" aria-label="Общий вид"></button>
+ </div>
+ <button id="vibe" class="glass" data-track aria-label="Включить One Sided — Myles Lloyd">
+  <span class="album"></span>
+  <span class="caption"><b>One Sided</b><small>Myles Lloyd</small></span>
+  <i aria-hidden="true"></i>
+ </button>
+ <button class="hint glass" data-do="help"><i></i><span>Drag to rotate</span><em></em><i></i><span class="zoomTip">Scroll to zoom</span></button>
+</div>
+<button class="restore glass round" data-do="clear" aria-label="Показать интерфейс"></button>
+<aside id="panel" class="glass" hidden aria-labelledby="heading" role="dialog" aria-modal="true">
+ <button class="round close" data-do="close" aria-label="Закрыть"></button>
+ <div id="content"></div>
+</aside>
+<div id="splash"><div><strong>Alisa.</strong><div class="progress"></div></div></div>
+<div id="message" role="status"></div>
+<audio id="music" preload="none">
+ <source src="https://alisa-sky-atlas.crispember64.chatgpt.site/one-sided.m4a" type='audio/mp4; codecs="mp4a.40.2"'>
+ <source src="https://alisa-sky-atlas.crispember64.chatgpt.site/one-sided.mp3" type="audio/mpeg">
+</audio>
+<script type="module" src="app.js"></script>
+</body></html>
