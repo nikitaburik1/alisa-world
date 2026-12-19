@@ -27,6 +27,11 @@ export function makeWorld(placeCottage, fine=false){
  function quad(a,b,c,d,col,bright){
   tri(a,b,c,col,bright);tri(a,c,d,col,bright)
  }
+ // Encode a shared switching threshold on all triangles of each pane.
+ function pane(x,y,z,w,h,d,col,rot=0){
+  const shift=.5+.5*sin(x*137.1+y*72.4+z*98.7)
+  box(x,y,z,w,h,d,col,3+shift,rot)
+ }
  function box(x,y,z,w,h,d,col,light=0,rot=0){
   const ring=[]
   for(let i=0;i<4;i++){
@@ -158,18 +163,26 @@ export function makeWorld(placeCottage, fine=false){
   }
   seed=backup
   for(let a of [.71,1.13,2.05,2.43])lamp(r*.73*cos(a),r*.73*sin(a))
-  const streams=[[1.64,2.05],[2.16],[1.37],[1.85],[1.1],[1.99]][index]
-  for(let a of streams){
+  // Pairs of local angle and selected waterfall style, in site order.
+  const streams=[[[1.44,1],[2.01,2]],[[2.16,2]],[[1.37,2]],[[1.85,1]],[[1.1,3]],[[1.99,2]]][index]
+  for(const [a,style] of streams){
    const dx=cos(a),dz=sin(a),w=index===0?1.15:.82
-   const start=r*.74,edge=r*1.103
+   const start=r*.886,edge=r*1.087
+   const stable=seed
+   for(let side of [-1,1])for(let q=0;q<5;q++){
+    let rad=start+(edge-start)*q/4,d=side*w*(.49+.07*cos(q*3.1))
+    ball(dx*rad-dz*d,-.04,dz*rad+dx*d,.15+.063*sin(q*2),.16,pick([0x718475,0x829779,0x778387]),6,3,.23)
+   }
+   seed=stable
+   cylinder(dx*start,.007,dz*start,w*.52,.034,0x58b8d2,w*.56,18,1.04)
    for(let i=-6;i<=6;i++){
     let t=i*w/13
     let pt=(rad,h)=>[dx*rad-dz*t,h,dz*rad+dx*t]
-    let c=pick([0x8fdbed,0x88d4f7,0xe8ffff,0xc2f0ff])
-    const line=[pt(start,.105),pt(edge-.24,.105),pt(edge,.02),pt(edge+.095,-.2),pt(edge+.16,-y+.01)]
-    for(let j=1;j<line.length;j++)beam(line[j-1],line[j],w*.082,c,1.24)
+    let c=pick([0x68bbd8,0x72c6e7,0x94dce1,0x86d0df])
+    const line=[pt(start,.022),pt(edge-.16,.047),pt(edge,.02)]
+    for(let j=1;j<line.length;j++)beam(line[j-1],line[j],w*.082,c,1.08)
    }
-   falls.push({top:at(dx*edge,.07,dz*edge),bottom:at(dx*(edge+.16),-y,dz*(edge+.16)),w,dx,dz})
+   falls.push({style,top:at(dx*edge,.07,dz*edge),bottom:at(dx*(edge+.47),-y,dz*(edge+.47)),w,dx,dz})
   }
  }
  function bridge(first,last){
@@ -214,7 +227,8 @@ export function makeWorld(placeCottage, fine=false){
     for(let l=-1;l<=1;l++){
      const [px,pz]=point(l*w*.25,w*.505)
      const lit=random()>.58
-     box(px,j*.29,pz,w*.193,.145,.028,lit?pick([neon,cream,gold]):0x475479,lit?1.78:.68,a)
+     if(lit)pane(px,j*.29,pz,w*.193,.145,.028,pick([neon,cream,gold]),a)
+     else box(px,j*.29,pz,w*.193,.145,.028,0x475479,.68,a)
     }
    }
    const [px,pz]=point(-w*.466,w*.508)
@@ -229,18 +243,14 @@ export function makeWorld(placeCottage, fine=false){
   glow(-.51,8.11,-.85,rose,.63)
   for(let [x,z,w,h,c] of [[-2.1,-.38,1.12,3.68,rose],[1.09,-1.23,1.13,4.48,pink],[-3.13,.53,.76,1.84,mint],[.73,.42,1.13,3.12,pink],[-.83,.92,1,2.68,lilac],[-1.95,1.64,.85,1.61,gold],[2,-2.16,.85,2.45,mint]])tower(x,z,w,h,glass,c)
   for(let [x,z,w,d,c] of [[0,2.2,2.6,.89,pink],[2.34,1.4,1.48,1.13,mint],[-2.2,2.57,1.23,.83,gold]]){
-   box(x,0,z,w,1,d,cream);box(x,.35,z,w+.04,.44,d+.04,iron)
+   box(x,0,z,w,.90,d,cream);box(x,.35,z,w+.04,.44,d+.04,iron)
    box(x,.88,z,w+.09,.12,d+.09,c,1.88)
-   for(let k=0;k<4;k++)box(x+(k-1.5)*w/4,.38,z+d*.52,w*.16,.31,.06,c,1.72)
+   for(let k=0;k<4;k++)pane(x+(k-1.5)*w/4,.38,z+d*.52,w*.16,.31,.06,c)
   }
-  for(let s of [-1,1])beam([2.9+s*.8,0,-.09],[2.9,1.97,-.09],.11,cream)
-  for(let i=0;i<32;i++){
-   const t=i*tau/32
-   const q=a=>[2.9+Math.sin(a)*1.52,1.97+Math.cos(a)*1.52,-.04]
-   beam(q(t),q(t+tau/32),.041,rose,1.47)
-   if(i%2===0)beam(q(t),[2.9,1.97,-.04],.014,cream)
+  for(const side of [-1,1])for(const leg of [-1,1]){
+   beam([2.9+leg*.81,0,-.04+side*.41],[2.9,1.97,-.04+side*.215],.096,cream)
   }
-  wind.push({center:at(2.9,1.97,-.04),r:1.52})
+  wind.push({center:at(2.9,1.97,-.04),yaw:angle})
  }
  function school(){
   for(let s of [-1,1]){

@@ -1,6 +1,6 @@
 import {sites} from './islands.js'
-import {initialize,orient,camera,model,project,detail,size,drawTerrain} from './render.js'
-import {atmosphere,drawEffects,resizeEffects} from './world.js'
+import {initialize,orient,camera,model,project,detail,size,drawMotion,drawTerrain} from './render.js'
+import {atmosphere,daylight,drawEffects,resizeEffects} from './world.js'
 import {titles,copy} from './content.js'
 import * as sound from './sound.js'
 
@@ -29,8 +29,6 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'
 const button=(key,label)=>'<button data-do="'+key+'">'+label+'</button>'
 const symbols=['person','book','hobby','note','heart','star']
 const nav=button('home',icon('home')+'Home')+sites.map((s,i)=>button(i,s.name)).join('')
-$('nav').innerHTML=nav
-$('nav button').classList.add('active')
 for(let key of ['sound','clear','menu','plus','minus','close']){
  $('[data-do="'+key+'"]').innerHTML=icon(key==='sound'?'mute':key)
 }
@@ -69,7 +67,7 @@ if(matchMedia('(pointer:coarse)').matches)$('.zoomTip').textContent='Pinch to zo
 const markers=sites.map((s,i)=>{
  const b=document.createElement('button')
  b.className='marker';b.dataset.site=i;b.setAttribute('aria-label',titles[i])
- b.innerHTML='<span class="tag"><b>0'+(i+1)+'</b>'+s.name+icon(symbols[i])+'</span><span class="stem"></span>'
+ b.innerHTML='<span class="tag">'+s.name+icon(symbols[i])+'</span>'
  $('#markers').append(b)
  return b
 })
@@ -136,10 +134,6 @@ function reset(){
  to[0]+=Math.round((pose[0]-to[0])/(Math.PI*2))*Math.PI*2
  fly(to)
 }
-function daylight(){
- const d=new Date(),hour=d.getHours()+d.getMinutes()/60
- return clamp(Math.min((hour-5)/3,(21.5-hour)/3.7),0,1)
-}
 function labels(){
  let rects=[]
  for(let i=0;i<sites.length;i++){
@@ -158,16 +152,18 @@ function labels(){
   const hidden=d>1||screen[0]<-s.r*view.scale*.7||screen[0]>W+s.r*view.scale*.7||screen[1]>H+view.scale*s.height||screen[1]<-30
   b.style.display=hidden?'none':''
   if(hidden)continue
-  let compact=false
-  const gap=compactWidth?98:143
-  for(let a of rects){
-   if(Math.abs(x-a.x)<gap&&Math.abs(y-a.y)<62){
-    if(y+65<H-76)y=a.y+64
-    else{compact=true;y=a.y-66}
-   }
+  const gap=compactWidth?108:143
+  x=clamp(x,gap/2+3,W-gap/2-3)
+  const target=clamp(y,96,H-78)
+  y=target
+  let best=Infinity
+  for(let row=0;row<7;row++)for(let direction of [1,-1]){
+   const candidate=target+direction*row*50
+   if(candidate<91||candidate>H-69)continue
+   const score=rects.filter(a=>Math.abs(x-a.x)<gap&&Math.abs(candidate-a.y)<48).length*100+row
+   if(score<best){best=score;y=candidate}
   }
   rects.push({x,y})
-  b.classList.toggle('compact',compact)
   b.style.left=x+'px';b.style.top=y+'px'
  }
 }
@@ -188,7 +184,7 @@ function animate(now){
  const drift=reduced||focus>=0||pointers.size||transition?0:Math.sin(t*.49)
  if(dirty||now-lastTerrain>(gpu?35:130)){
   const start=performance.now()
-  const day=daylight()
+  const day=daylight(now/1000)
   if(day!==lastLight){
    body.classList.toggle('night',day<.38)
    body.style.setProperty('--opacity',.11+day*.085)
@@ -210,7 +206,8 @@ function animate(now){
    drawTerrain(day)
   }
  }
- drawEffects(t,lastLight,view,pose[0],pose[1])
+ drawMotion(t,lastLight)
+ drawEffects(t,lastLight,view,pose[0],pose[1],now/1000)
 }
 const pointers=new Map()
 let drag=false,ref,clicked=-1,timer,toast

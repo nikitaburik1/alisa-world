@@ -13,7 +13,7 @@ svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-wi
 body.spin #map{cursor:grabbing}
 canvas,#interface,#markers{pointer-events:none}
 #interface{z-index:3}
-#interface button,#interface a,#interface nav,#markers button{pointer-events:auto}
+#interface button,#interface a,#markers button{pointer-events:auto}
 .glass,.tag{
  background:linear-gradient(130deg,rgba(255,255,255,.21),rgba(240,226,255,.055) 44%,rgba(255,244,249,.18)),rgba(247,241,255,var(--opacity));
  border:1px solid #ffffff85;box-shadow:0 6px 26px #26204919,inset 0 1px 2px #fffd,inset 0 -1px 2px #fff4;
@@ -22,11 +22,6 @@ canvas,#interface,#markers{pointer-events:none}
 header{position:absolute;left:var(--edge);right:var(--edge);top:max(18px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
 .logo,#splash strong{font:700 56px/1 Signature,cursive;letter-spacing:-.045em;transform:rotate(-6deg);gap:3px;color:#271a37;text-shadow:0 1px 14px #ffe6ff8c}
 .logo svg{width:28px;height:32px;color:#e33976;transform:rotate(15deg) translateY(-4px)}
-nav{display:flex;padding:5px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;transition:opacity .34s,margin .34s}
-nav.glass{border-radius:32px}
-nav button{font-size:14px;padding:0 clamp(12px,1.35vw,25px);border-radius:24px}
-nav svg{width:17px}
-nav button.active{background:#fffbffbd;color:#cc306f;box-shadow:0 2px 6px #43357514}
 .tools{display:flex;gap:10px}
 .round{width:46px;height:46px;border-radius:50%}
 .tools .more{display:none}
@@ -35,16 +30,10 @@ nav button.active{background:#fffbffbd;color:#cc306f;box-shadow:0 2px 6px #43357
 .portrait b{font-size:17px}
 .night .logo{color:#ffeff5;text-shadow:0 2px 16px #301e52}
 .night .logo svg{color:#ff98b4}
-.night nav,.night .tools,.night .portrait{color:white;text-shadow:0 1px 4px #302857}
+.night .logo,.night .tools,.night .portrait{color:white;text-shadow:0 1px 4px #302857}
 .marker{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;touch-action:none;display:flex;flex-direction:column;gap:0;z-index:1;filter:drop-shadow(0 3px 6px #31275729);transition:opacity .18s}
-.tag{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;font-size:15px;font-weight:700;letter-spacing:-.02em;color:#261c37;padding:10px 15px 10px 18px;border-radius:14px;min-height:43px;background-color:#fff9ffd1;transition:transform .24s}
+.tag{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;font-size:15px;font-weight:700;letter-spacing:-.02em;color:#261c37;padding:9px 13px;border-radius:14px;min-height:43px;background-color:#fff9ffd1;transition:transform .24s}
 .tag svg{width:16px;height:16px;stroke:#824568}
-.tag b{display:grid;place-items:center;position:absolute;left:-13px;top:-11px;width:28px;height:28px;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#fc8ca7,#da1b63);color:white;box-shadow:0 2px 9px #b51e5e47;border:1.5px solid #ffe6ef;border-radius:50%}
-.stem{width:1.5px;height:20px;background:#ffeff8db;position:relative;box-shadow:0 0 5px white}
-.stem:after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;left:-3px;bottom:-4px;background:white;box-shadow:0 0 0 3px #ff78b6,0 0 14px 5px #ff75b1}
-.compact .tag{font-size:0;padding:0;min-width:32px;min-height:32px;border-radius:50%}
-.compact .tag svg{display:none}.compact .tag b{position:static}
-.compact .stem{height:9px}
 .controls,.hint,#vibe{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;color:#fff;background-color:#17395936;text-shadow:0 1px 6px #2530518c}
 .controls{right:var(--edge);flex-direction:column;padding:2px}
 .controls button{border-radius:50%}
@@ -60,7 +49,7 @@ nav button.active{background:#fffbffbd;color:#cc306f;box-shadow:0 2px 6px #43357
 .hint svg{width:18px}
 .ui,.restore{transition:opacity .32s ease}
 .restore{display:none;position:absolute;right:var(--edge);top:max(18px,env(safe-area-inset-top));z-index:6;color:#fff;opacity:.38}
-.clear .ui,.opened #markers,.opened #interface,.spin nav,.spin .hint,.spin .portrait,.spin #vibe{opacity:0;visibility:hidden}
+.clear .ui,.opened #markers,.opened #interface,.spin .hint,.spin .portrait,.spin #vibe{opacity:0;visibility:hidden}
 .clear .restore{display:flex}
 #panel{position:absolute;z-index:8;right:4%;top:50%;transform:translateY(-50%);width:min(390px,39vw);padding:31px;max-height:86%;overflow:auto;background-color:#fff8ffb8;animation:open .45s ease-out;border-radius:30px}
 #panel.center{right:auto;left:50%;transform:translate(-50%,-50%);width:min(420px,94%)}
@@ -93,22 +82,21 @@ nav button.active{background:#fffbffbd;color:#cc306f;box-shadow:0 2px 6px #43357
 #message:empty{display:none}
 @media(hover:hover){
  .marker:hover .tag{transform:translateY(-5px);background-color:white}
- nav button:hover,.tools button:hover,.controls button:hover{background:#ffffff55}
+ .tools button:hover,.controls button:hover{background:#ffffff55}
  .restore:hover{opacity:1}
 }
 @media(max-width:1030px){
- nav{display:none}.tools .more{display:flex}.hint{font-size:13px;padding:0 12px}
- .tag{font-size:14px;padding:8px 11px 8px 14px;min-height:38px}
+ .tools .more{display:flex}.hint{font-size:13px;padding:0 12px}
+ .tag{font-size:14px;padding:8px 10px;min-height:38px}
  .portrait{top:86px}
 }
 @media(max-width:760px),(max-height:600px){
  :root{--edge:14px}
  header{top:max(11px,env(safe-area-inset-top))}
  .logo{font-size:44px}.logo svg{width:23px}
- nav,.hint,.portrait{display:none}.tools .more{display:flex}.tools{gap:7px}
- .tag{font-size:13px;min-height:34px;padding:7px 10px 7px 13px;border-radius:12px}
- .tag svg{display:none}.tag b{width:24px;height:24px;font-size:12px;top:-9px;left:-11px}
- .stem{height:14px}
+ .hint,.portrait{display:none}.tools .more{display:flex}.tools{gap:7px}
+ .tag{font-size:13px;min-height:34px;padding:7px 8px;border-radius:12px}
+ .tag svg{width:13px;height:13px}
  .controls,#vibe{bottom:max(14px,env(safe-area-inset-bottom))}
  .controls{flex-direction:row}.controls button:nth-child(2){border:none}
  #vibe{gap:8px;padding:6px 10px}.album{display:none}.caption{font-size:13px}.caption small{font-size:10px}

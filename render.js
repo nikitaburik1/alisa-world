@@ -1,3 +1,5 @@
+import {xyz,rgb,updateMotion} from './motion.js'
+let moving,layer
 import {loadCottage} from './mousse.js'
 let placeCottage
 import * as T from './three.js'
@@ -66,9 +68,13 @@ function reserve(){
  const initial=software.base(),positions=initial+64,colors=positions+model.positions.byteLength
  const pixels=(colors+colorBuffer.byteLength+3)&~3
  const depth=pixels+output.width*output.height*4
- const need=depth+output.width*output.height*4-software.memory.buffer.byteLength
+ const n=output.width*output.height, pos=depth+n*4,col=pos+xyz.byteLength,buf=col+rgb.byteLength,dep=buf+n*4
+ const need=dep+n*4-software.memory.buffer.byteLength
  if(need>0)software.memory.grow(Math.ceil(need/65536))
  const data=software.memory.buffer
+ layer={pos,col,buf,dep,terrain:new Uint32Array(data,pixels,n),pixels:new Uint32Array(data,buf,n),
+  depth:new Float32Array(data,dep,n),vertices:new Float32Array(data,pos,xyz.length),colors:new Uint8Array(data,col,rgb.length),
+  image:new ImageData(new Uint8ClampedArray(data,buf,n*4),output.width,output.height)}
  depthView=new Float32Array(data,depth,output.width*output.height)
  new Float32Array(data,positions,model.positions.length).set(model.positions)
  new Uint8Array(data,colors,colorBuffer.length).set(colorBuffer)
@@ -94,7 +100,7 @@ function shade(day){
  for(let i=0,k=0;i<light.length;i+=2){
   let col=light[i],intensity=light[i+1],lit=intensity>=1.4
   const cottage=k>=model.cottageStart && k<model.cottageEnd
-  const ambient=cottage ? .78+.23*day : .57+.47*day
+  const ambient=cottage ? .52+.49*day : .39+.65*day
   let sunlight=lit?1.06:ambient*intensity
   if(!lit){
    const v=model.positions
@@ -110,6 +116,13 @@ function shade(day){
   let r=(col>>16)*sunlight+(lit?5:12)
   let g=((col>>8)&255)*sunlight+(lit?2:11)
   let b=(col&255)*sunlight+(lit?0:26-12*day)
+  if(intensity>=3){
+   const u=Math.min(1,Math.max(0,(.33+(intensity-3)*.38-day)/.26))
+   const glow=u*u*(3-2*u),glass=(1-glow)*(.45+.55*day)
+   r=109*glass+glow*(col>>16)
+   g=149*glass+glow*((col>>8)&255)
+   b=188*glass+glow*(col&255)
+  }
   if(!lit){r+=Math.max(0,intensity-.75)*46*day; b+=14*(1-day)}
   for(let n=0;n<3;n++){
    colorBuffer[k++]=Math.min(255,r)
@@ -123,10 +136,27 @@ function shade(day){
 }
 export function drawTerrain(day){
  if(Math.abs(day-initialLight)>.015)shade(day)
- if(renderer){renderer.render(stage,camera);return}
+ if(renderer)return
  const {mtx,initial,positions,colors,pixels,depth,image}=stage
  mtx.set(matrix.elements)
  software.render(output.width,output.height,model.positions.length/9,initial,positions,colors,pixels,depth)
+}
+export function drawMotion(time,day){
+ const length=updateMotion(time,day,model.falls,camera,model.wind)
+ if(renderer){
+  moving.setDrawRange(0,length/3)
+  for(const attr of Object.values(moving.attributes)){
+   attr.clearUpdateRanges()
+   attr.addUpdateRange(0,length)
+   attr.needsUpdate=true
+  }
+  renderer.render(stage,camera)
+  return
+ }
+ const {pos,col,buf,dep,vertices,colors,terrain,pixels,depth,image}=layer
+ vertices.set(xyz.subarray(0,length));colors.set(rgb.subarray(0,length))
+ software.render(output.width,output.height,length/9,stage.initial,pos,col,buf,dep)
+ for(let i=0;i<depth.length;i++)if(depth[i]<=depthView[i])pixels[i]=terrain[i]
  ctx.putImageData(image,0,0)
 }
 export async function initialize(canvas){
@@ -142,7 +172,12 @@ export async function initialize(canvas){
    fragmentShader:'varying vec3 tint; void main(){ gl_FragColor=vec4(tint,1.0);}'
   }))
   mesh.frustumCulled=false
-  stage.add(mesh)
+  moving=new T.BufferGeometry()
+  moving.setAttribute('position',new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage))
+  moving.setAttribute('color',new T.BufferAttribute(rgb,3,true).setUsage(T.DynamicDrawUsage))
+  const movers=new T.Mesh(moving,mesh.material)
+  movers.frustumCulled=false
+  stage.add(mesh,movers)
  }else{
   const response=await fetch('./raster.wasm')
   software=(await WebAssembly.instantiate(await response.arrayBuffer())).instance.exports
