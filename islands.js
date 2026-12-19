@@ -4,11 +4,11 @@ export const sites = [
  {name:'Education',x:.1,y:1.55,z:-1.3,r:3.12,height:2.7,tag:[-.8,3.8,0]},
  {name:'Hobbies',x:-8.3,y:1.25,z:3.1,r:3.35,height:2.4,tag:[-1,3.2,0]},
  {name:'Music',x:.35,y:1.35,z:9.25,r:3.3,height:2.45,tag:[2.75,2.4,.4]},
- {name:'My Dream',x:7.45,y:1.6,z:4.2,r:3.7,height:3.15,tag:[2,3.7,0]},
+ {name:'My Dream',x:7.45,y:1.6,z:4.2,r:3.7,height:4.63,tag:[2,4.35,0]},
  {name:'Skills',x:7.6,y:2,z:-6.7,r:3.36,height:4,tag:[.5,4.7,0]}
 ]
 const tau=Math.PI*2, sin=Math.sin,cos=Math.cos
-export function makeWorld(fine=false){
+export function makeWorld(placeCottage, fine=false){
  let seed=893
  const random=()=> (seed=seed*16807%2147483647)/2147483647
  const between=(a,b)=>a+(b-a)*random()
@@ -302,42 +302,14 @@ export function makeWorld(fine=false){
   }
   beam([-.32,3.66,0],[.77,3.875,0],.21,rose,2)
  }
+ let cottageStart, cottageEnd
  function dream(){
-  box(-.33,.01,0,2.64,1.74,2.21,wood)
-  for(let i=0;i<10;i++)box(-.33,.08+i*.17,0,2.69,.06,2.24,0xbe8058)
-  for(let s of [-1,1]){
-   for(let i=0;i<9;i++){
-    let w=2.66-i*.29
-    box(-.33,1.73+i*.14,s*1.05,w,.15,.13,0xb67c52)
-   }
-   for(let j=0;j<16;j++){
-    let v=j*.105
-    box(-.33+s*v,2.98-v*.89,0,.15,.128,2.83,j%3?0x834951:0xa0554e)
-   }
-   beam([-.33,3.08,s*1.42],[-.33+s*1.71,1.53,s*1.42],.105,cream)
-   for(let q of [-1,1]){
-    let x=-.33+q*.83
-    box(x,.51,s*1.141,.51,.73,.081,0xffbd66,1.84)
-    box(x,.51,s*1.191,.046,.75,.09,wood)
-    box(x,.85,s*1.191,.54,.04,.09,wood)
-    glow(x,.9,s*1.18,gold,.71)
-   }
-  }
-  box(-.33,0,1.16,.55,1.24,.14,0x673f46)
-  box(-.33,2.01,1.19,.47,.47,.09,gold,2)
-  box(.34,2.32,-.47,.38,.92,.4,0x8f6360)
-  box(-.33,.05,1.48,3,.21,.7,0xe7a276)
-  for(let i=0;i<4;i++)box(-.33,.04*i,2.39-i*.15,1.1,.07,.18,0xedc697)
-  for(let side of [-1,1]){
-   const x=-.33+side*1.14
-   for(let i=-2;i<3;i++)box(x+i*.16,.23,1.76,.054,.49,.05,wood)
-   box(x,.71,1.76,.75,.062,.1,0xdb9470)
-   box(-.33+side*1.36,.19,1.41,.11,1.68,.11,wood)
-   beam([-.33,3.1,side*1.42],[-.33-side*1.71,1.53,side*1.42],.105,cream)
-  }
-  for(let i=0;i<17;i++)ball(-1.6+Math.sin(i*9)*.3,.21,-1.3+i*.16,.225,.245,i%2?rose:cream,6,3)
-  box(-.33,.66,1.24,.31,.38,.036,gold,1.67)
-  box(-.125,.61,1.253,.058,.07,.045,gold,1.74)
+  cottageStart = vertices.length
+  placeCottage(at,tri)
+  cottageEnd = vertices.length
+  glow(-.91,1.25,1.03,0xffbe86,.43)
+  glow(-.57,2.64,1.03,0xffabd7,.44)
+  for(let i=0;i<17;i++)ball(-1.85+Math.sin(i*9)*.22,.19,-1.3+i*.16,.18,.21,i%2?rose:cream,6,3)
   for(let x of [1.57,2.58])box(x,0,.4,.092,1.73,.092,wood)
   box(2.07,1.64,.4,1.27,.125,.11,wood)
   swings.push(at(2.07,1.63,.43))
@@ -363,7 +335,7 @@ export function makeWorld(fine=false){
  }
  sites.forEach((s,i)=>{
   cliff(s,i)
-  origin(s.x,s.y,s.z,[.079,.22,-.28,-.16,-.29,0][i])
+  origin(s.x,s.y,s.z,[.079,.22,-.28,-.16,.09,0][i])
   ;[city,school,sport,music,dream,observatory][i]()
  })
  for(let pair of [[0,1],[0,2],[1,5],[1,3],[2,3],[3,4],[4,5]])bridge(...pair)
@@ -382,5 +354,5 @@ export function makeWorld(fine=false){
    }
   }
  }
- return {positions:new Float32Array(vertices.concat(extras)),colors,lamps,falls,swings,wind}
+ return {cottageStart,cottageEnd,positions:new Float32Array(vertices.concat(extras)),colors,lamps,falls,swings,wind}
 }

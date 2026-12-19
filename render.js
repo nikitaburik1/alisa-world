@@ -1,3 +1,5 @@
+import {loadCottage} from './mousse.js'
+let placeCottage
 import * as T from './three.js'
 import {makeWorld,sites} from './islands.js'
 
@@ -76,7 +78,7 @@ function reserve(){
 export function detail(value){
  if(exact===value&&model)return
  exact=value
- model=value?makeWorld(true):staticWorld
+ model=value?makeWorld(placeCottage,true):staticWorld
  colorBuffer=new Uint8Array(model.positions.length)
  initialLight=-10
  if(renderer){
@@ -91,14 +93,16 @@ function shade(day){
  const light=model.colors
  for(let i=0,k=0;i<light.length;i+=2){
   let col=light[i],intensity=light[i+1],lit=intensity>=1.4
-  let sunlight=lit?1.06:(.57+.47*day)*intensity
+  const cottage=k>=model.cottageStart && k<model.cottageEnd
+  const ambient=cottage ? .78+.23*day : .57+.47*day
+  let sunlight=lit?1.06:ambient*intensity
   if(!lit){
    const v=model.positions
    const x=(v[k]+v[k+3]+v[k+6])/3,y=(v[k+1]+v[k+4]+v[k+7])/3,z=(v[k+2]+v[k+5]+v[k+8])/3
    for(let j=1;j<=6;j++){
     const dist=j*.22
     if(heights[fieldIndex(x-dist,z+dist*.45)]>y+dist*.82+.07){
-     sunlight*=.79;break
+     sunlight*=cottage ? .93 : .79;break
     }
    }
    if(y<.3)sunlight*=.81
@@ -144,7 +148,8 @@ export async function initialize(canvas){
   software=(await WebAssembly.instantiate(await response.arrayBuffer())).instance.exports
   ctx=canvas.getContext('2d')
  }
- staticWorld=makeWorld()
+ placeCottage=await loadCottage()
+ staticWorld=makeWorld(placeCottage)
  detail(false)
  buildField()
  return !!renderer

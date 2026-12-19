@@ -104,8 +104,8 @@ function destination(index){
  const low=W<761||H<=600
  const bottom=low&&!(H<=500&&W>=560)
  const d=Math.max(15,s.r*4.5,1.54*H/(W/(s.r*2.7)),s.height*3.35)
- const yaw=pose[0]-Math.atan2(Math.sin(pose[0]),Math.cos(pose[0]))+[-.23,.27,-.28,.03,-.52,.38][index]
- return [yaw+.12,.41,d,s.x,s.y+s.height*.32,s.z,bottom?0:-.207,bottom?-.245:-.018]
+ const yaw=pose[0]-Math.atan2(Math.sin(pose[0]),Math.cos(pose[0]))+[-.23,.27,-.28,.03,.27,.38][index]
+ return [yaw+.12,index===4?.31:.41,d,s.x,s.y+s.height*.32,s.z,bottom?0:-.207,bottom?-.245:-.018]
 }
 function select(index){
  if(focus<0)previous=[...pose]
